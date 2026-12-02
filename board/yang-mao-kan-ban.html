@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>羊毛看板</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0b0e;
+    --bg2:#12141a;
+    --panel:#1a1d25;
+    --panel2:#222633;
+    --panel-soft:#171a21;
+    --line:#262a36;
+    --line2:#343a4a;
+    --text:#f2f4f8;
+    --muted:#a6adbc;
+    --muted2:#7c8698;
+    --green:#7da08c;
+    --green-bright:#8fae9c;
+    --green-bg:#1e2c25;
+    --green-bg2:#2b3d33;
+    --green-line:rgba(125,160,140,.32);
+    --amber:#c2a878;
+    --amber-bright:#cbb488;
+    --amber-bg:#2c2820;
+    --amber-bg2:#3d382a;
+    --amber-line:rgba(194,168,120,.32);
+    --red:#b08d8d;
+    --red-muted:#a88383;
+    --red-bg:#2b2323;
+    --red-bg2:#3a2f2f;
+    --red-line:rgba(176,141,141,.30);
+    --radius:20px;
+    --radius-lg:24px;
+    --radius-sm:14px;
+    --shadow:0 10px 30px rgba(0,0,0,.38),0 2px 8px rgba(0,0,0,.28);
+    --shadow-sm:0 6px 18px rgba(0,0,0,.32);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans SC",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  button,input{font:inherit}
+  button,[role="button"]{min-height:42px}
+
+  .wrap{max-width:1280px;margin:0 auto;padding:22px 18px 32px}
+
+  /* header — bento hero tile */
+  .top{display:grid;grid-template-columns:1fr 248px;gap:14px;align-items:stretch;margin-bottom:14px}
+  .top > div:first-child{background:var(--panel-soft);border:1px solid var(--line);border-radius:var(--radius-lg);padding:22px 22px 20px;box-shadow:var(--shadow-sm)}
+  .title-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  h1{font-size:42px;line-height:.95;margin:0;font-weight:900;letter-spacing:-.03em}
+  .pilot{font-size:12px;font-weight:800;letter-spacing:.06em;padding:7px 11px;border-radius:999px;color:#16211b;background:var(--green-bright);white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  .pilot i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#0b1510;margin-right:6px;vertical-align:1px}
+  .subtitle{margin:12px 0 0;color:var(--muted);font-size:14.5px;line-height:1.7;max-width:720px}
+  .subtitle strong{color:#eef1f5;font-weight:700}
+  .refresh{text-align:left;background:#1e212b;border:1px solid var(--line);border-radius:var(--radius-lg);padding:20px 18px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;justify-content:center}
+  .refresh-label{font-size:11px;letter-spacing:.14em;color:var(--muted2);font-weight:800;text-transform:uppercase}
+  .refresh-time{font-family:"JetBrains Mono",monospace;font-size:22px;font-weight:800;margin-top:8px;letter-spacing:-.02em;line-height:1.1}
+  .refresh-note{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6}
+
+  /* stats — bento mini tiles */
+  .stats{display:grid;grid-template-columns:1.15fr .85fr 1.15fr .85fr;gap:12px;margin:0 0 14px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;box-shadow:var(--shadow-sm);min-height:96px;display:flex;flex-direction:column;justify-content:center}
+  .stat:nth-child(1){background:#191c24}
+  .stat:nth-child(2){background:#1d1c16;border-color:rgba(194,168,120,.20)}
+  .stat:nth-child(4){background:#191e2a}
+  .stat b{font-family:"JetBrains Mono",monospace;font-size:32px;line-height:1;display:block;font-weight:800;letter-spacing:-.03em}
+  .stat span{font-size:13px;color:var(--muted);display:block;margin-top:8px;line-height:1.45;font-weight:500}
+  .stat.hl{border-color:var(--green-line);background:var(--green-bg);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+  .stat.hl b{color:var(--green-bright)}
+  .stat.hl span{color:#b3c6b9}
+
+  /* toolbar — bento bar */
+  .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--panel-soft);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:16px;position:sticky;top:12px;z-index:5;box-shadow:var(--shadow-sm)}
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line2);background:#101218;color:#d6dce8;padding:0 16px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:7px;min-height:42px}
+  .chip .dot{width:8px;height:8px;border-radius:50%}
+  .chip[aria-pressed="true"]{background:#f2f4f8;color:#111318;border-color:#f2f4f8}
+  .chip[aria-pressed="true"] .dot{box-shadow:0 0 0 2px rgba(0,0,0,.12)}
+  .search{flex:1;min-width:180px;max-width:340px}
+  .search input{width:100%;height:44px;border-radius:999px;border:1px solid var(--line2);background:#0d0f13;color:var(--text);padding:0 16px;outline:none;font-size:14px}
+  .search input::placeholder{color:var(--muted2)}
+  .search input:focus{border-color:#5b6a85}
+
+  /* board — stacked full-width sections */
+  .board{display:flex;flex-direction:column;gap:20px;align-items:stretch}
+  .col{border-radius:var(--radius-lg);padding:14px;min-height:0;box-shadow:var(--shadow);border:1px solid var(--line);width:100%}
+  .col--go{background:#121613;border-color:rgba(125,160,140,.20)}
+  .col--watch{background:#161511;border-color:rgba(194,168,120,.20)}
+  .col--no{background:#161313;border-color:rgba(176,141,141,.18)}
+  /* group header as solid colour block tile */
+  .col-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 18px 16px;border-radius:18px;margin-bottom:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .col--go .col-head{background:var(--green-bg2);background-image:linear-gradient(135deg,#344a3e,#26362d)}
+  .col--watch .col-head{background:var(--amber-bg2);background-image:linear-gradient(135deg,#4a4330,#332e21)}
+  .col--no .col-head{background:var(--red-bg2);background-image:linear-gradient(135deg,#453636,#2e2626)}
+  .col-head h2{margin:0;font-size:26px;font-weight:900;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;line-height:1;color:#fff}
+  .col--go .col-head h2{color:#d3e0d7}
+  .col--watch .col-head h2{color:#e6ddc4}
+  .col--no .col-head h2{color:#e3d3d3}
+  .col-head h2 .ico{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:18px;flex:none;font-weight:900}
+  .col--go .ico{background:#e6ebe7;color:#2f4a3a}
+  .col--watch .ico{background:#ebe7da;color:#5c4f2e}
+  .col--no .ico{background:#e8e2e2;color:#5f3d3d}
+  .col-desc{font-size:13px;line-height:1.6;margin-top:8px;max-width:44em}
+  .col--go .col-desc{color:#aebfb3}
+  .col--watch .col-desc{color:#cbc0a0;opacity:.92}
+  .col--no .col-desc{color:#c4b4b4}
+  .count{font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:800;padding:7px 10px;border-radius:999px;white-space:nowrap;margin-top:4px;background:rgba(255,255,255,.94);color:#111318;box-shadow:0 4px 12px rgba(0,0,0,.22);border:none}
+  .stack{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;align-items:start}
+
+  /* cards — bento modules */
+  .card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;box-shadow:var(--shadow-sm);overflow:hidden}
+  .card:hover{border-color:var(--line2)}
+  .stack .card{height:100%}
+  .card-top{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:11px;padding-right:2px}
+  /* sticker tags */
+  .tag{font-size:11.5px;font-weight:800;letter-spacing:.02em;padding:6px 10px;border-radius:999px;line-height:1;box-shadow:0 4px 10px rgba(0,0,0,.28);border:1px solid transparent;display:inline-flex;align-items:center;white-space:nowrap}
+  .tag--urgent{background:#6e4343;color:#f0dddd;transform:rotate(-1.2deg);box-shadow:0 4px 10px rgba(0,0,0,.30);border-color:#7d5050}
+  .tag--free{background:#2e4036;color:#b9cec0;border-color:#41584a}
+  .tag--cond{background:#3d3828;color:#d8c9a3;border-color:#554e38}
+  .tag--bad{background:#3d2e2e;color:#d3b3b3;border-color:#554040}
+  .tag--plain{background:#262a36;color:#cbd3e1;border-color:var(--line2);box-shadow:none;font-weight:700}
+  .card h3{margin:0;font-size:17.5px;line-height:1.45;font-weight:900;letter-spacing:-.015em;color:#fff}
+  .judge{margin:10px 0 0;font-size:14.5px;line-height:1.7;color:#dde3ec}
+  .judge b{color:#fff}
+  .cond{margin-top:13px;background:#0f1116;border:1px solid var(--line);border-radius:14px;padding:12px 13px}
+  .cond-label{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--muted2);margin-bottom:6px;text-transform:uppercase}
+  .cond p{margin:0;font-size:13.5px;line-height:1.65;color:#c9d1de}
+  .cond p + p{margin-top:5px}
+  .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:13px;padding-top:11px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted2)}
+  .meta .src{color:var(--muted)}
+  .meta .src b{color:#b8c2d3;font-weight:600}
+
+  .howto{margin-top:12px;background:#f2f4f8;color:#1a1d25;border:none;border-radius:14px;padding:12px 13px;font-size:13.5px;line-height:1.65;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+  .howto b{color:#111318}
+  .howto .howto-label{font-weight:900;color:#111318;margin-right:4px}
+  .col--go .howto{background:#2e4036;color:#c2d6c8}
+  .col--go .howto .howto-label,.col--go .howto b{color:#d3e4d8}
+  .col--watch .howto{background:#3d3828;color:#ddd2ae}
+  .col--watch .howto .howto-label,.col--watch .howto b{color:#e8ddbc}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .btn-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:9px 18px;border-radius:14px;font-size:14px;font-weight:800;text-decoration:none;border:1px solid var(--line2);background:#101218;color:#f2f4f8;line-height:1.2}
+  .btn-link:hover{border-color:#5b6a85;background:var(--panel2)}
+  .btn-link--primary{background:#f2f4f8;color:#111318;border-color:#f2f4f8;box-shadow:0 6px 16px rgba(255,255,255,.12)}
+  .btn-link--primary:hover{background:#fff;border-color:#fff;color:#111318}
+  .btn-link .arr{font-weight:900}
+  .card--alert{border-color:rgba(160,100,100,.40)}
+  .card--note{border-style:dashed;background:#14161c;box-shadow:none}
+  .pulse{width:8px;height:8px;border-radius:50%;background:#a06a6a;flex:none;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(160,106,106,.40)}70%{box-shadow:0 0 0 7px rgba(160,106,106,0)}100%{box-shadow:0 0 0 0 rgba(160,106,106,0)}}
+  @media (prefers-reduced-motion: reduce){.pulse{animation:none} html{scroll-behavior:auto} .tag--urgent{transform:none}}
+
+  .empty{display:none;text-align:center;padding:32px 16px;color:var(--muted);border:1px dashed var(--line2);border-radius:var(--radius);font-size:14px;background:var(--panel-soft)}
+  .empty.show{display:block}
+
+  footer{margin-top:16px;border:1px solid var(--line);background:var(--panel-soft);border-radius:var(--radius);padding:18px 20px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;box-shadow:var(--shadow-sm)}
+  footer p{margin:0;font-size:13px;line-height:1.7;color:var(--muted);max-width:760px}
+  footer .how{font-size:13px;color:var(--muted);line-height:1.7;min-width:220px}
+  footer .how b{color:#e6ebf2}
+
+  .hidden{display:none !important}
+  @media (max-width: 980px){
+    .board{gap:16px}
+    .stats{grid-template-columns:1fr 1fr}
+    .top{grid-template-columns:1fr}
+    .refresh{text-align:left}
+    .toolbar{position:static}
+    .search{max-width:none}
+    h1{font-size:36px}
+    .col-head h2{font-size:24px}
+  }
+  @media (max-width: 640px){
+    .stack{grid-template-columns:1fr}
+  }
+  @media (max-width: 420px){
+    .wrap{padding:14px 12px 24px}
+    .stats{grid-template-columns:1fr 1fr;gap:10px}
+    .stat{padding:16px 14px;min-height:88px}
+    .stat b{font-size:26px}
+    h1{font-size:32px}
+    .top > div:first-child{padding:18px}
+    .card{padding:16px 15px 14px}
+    .col{padding:10px}
+    .col-head{padding:16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="title-row">
+        <h1>羊毛看板</h1>
+        <span class="pilot"><i></i>试点版 · 人工过滤</span>
+      </div>
+      <p class="subtitle">数据来自 <strong>deal-radar</strong> 聚合的公开帖子，本轮已<strong>人工筛掉</strong> AI 中转站推广、住宅 IP 广告、成品号 / 代充广告、求购和讨论帖，只留能直接判断要不要领的。每张卡底部都带「怎么领」步骤和原帖链接，点开就能动手。</p>
+      <p class="subtitle" style="font-size:12.5px;color:var(--muted2)">2026-12-01 更新：GOG《尸变纪元2》已于 11 月 30 日 22:00 截止，下架；黑五类卡片逐张复核（Parallels 已结束下架，Dynadot、TradingView、DediRock、BundleHunt 仍有效）；「看条件」新增中国银行微信立减金、CloudCone 黑五加场 VPS、阳光保险车主每月羊毛 3 张。</p>
+    </div>
+    <div class="refresh">
+      <div class="refresh-label">Last refresh · Beijing</div>
+      <div class="refresh-time">2026-12-01 16:31</div>
+      <div class="refresh-note">下一轮刷新后本页会整体替换<br>过期的不会继续挂着</div>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="本轮统计">
+    <div class="stat"><b>486</b><span>在架条目 · deal-radar 当前总量</span></div>
+    <div class="stat"><b>3</b><span>本轮新增 · 本次刷新新上板的卡</span></div>
+    <div class="stat hl"><b>28</b><span>人工保留 · 筛完广告后真正上板的</span></div>
+    <div class="stat"><b>16:31</b><span>刷新时间 · 北京时间 2026-12-01</span></div>
+  </section>
+
+  <div class="toolbar" role="group" aria-label="筛选">
+    <div class="filters">
+      <button class="chip" data-filter="all" aria-pressed="true"><span class="dot" style="background:#eef1f5"></span>全部</button>
+      <button class="chip" data-filter="go" aria-pressed="false"><span class="dot" style="background:var(--green)"></span>值得领</button>
+      <button class="chip" data-filter="watch" aria-pressed="false"><span class="dot" style="background:var(--amber)"></span>看条件</button>
+      <button class="chip" data-filter="no" aria-pressed="false"><span class="dot" style="background:var(--red)"></span>不划算别买</button>
+    </div>
+    <label class="search"><input id="q" type="search" placeholder="搜标题 / 关键词，如：建行、话费、抠图…" aria-label="搜索羊毛"></label>
+  </div>
+
+  <main class="board" id="board">
+
+    <!-- 值得领 -->
+    <section class="col col--go" data-col="go" aria-labelledby="h-go">
+      <div class="col-head">
+        <div>
+          <h2 id="h-go"><span class="ico">✓</span>值得领</h2>
+          <div class="col-desc">门槛低、不用花钱或几乎不花钱，顺手就能领。按时效从紧到松排。</div>
+        </div>
+        <span class="count">6 条</span>
+      </div>
+      <div class="stack">
+
+        <article class="card" data-group="go" data-search="Epic 免费游戏 面包和年糕 Bread & Fred 小贴纸故事 A Tiny Sticker Tale 火之石 礼包">
+          <div class="card-top"><span class="tag tag--urgent">12 月 3 日截止</span><span class="tag tag--free">免费领</span><span class="tag tag--plain">游戏</span></div>
+          <h3>本周 Epic 免费游戏（至 12 月 3 日）</h3>
+          <p class="judge">Epic 本周送出：电脑端《面包和年糕 / Bread &amp; Fred》、手机端《小贴纸故事 / A Tiny Sticker Tale》，另有《火之石》游戏礼包，<b>12 月 3 日前领取，领后永久保留</b>。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>12 月 3 日前领取，领后永久保留。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>打开 Epic 商店或客户端，登录账号，在免费游戏区逐个点领取入库。</div><div class="actions"><a class="btn-link btn-link--primary" href="https://store.epicgames.com/zh-CN/free-games" target="_blank" rel="noopener noreferrer">活动入口 <span class="arr">→</span></a><a class="btn-link" href="https://www.appinn.com/eggs-261127/" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>小众软件</b></span><span>11-27</span></div>
+        </article>
+
+        <article class="card" data-group="go" data-search="三大运营商 积分 兑话费 移动 联通 电信 AI豆 年底清零">
+          <div class="card-top"><span class="tag tag--urgent">年底清零</span><span class="tag tag--free">免费兑</span><span class="tag tag--plain">话费</span></div>
+          <h3>三大运营商积分兑话费，年底清零前赶紧兑</h3>
+          <p class="judge">移动、联通、电信的积分<b>年底可能清零</b>，闲置积分可以直接兑换话费，别白白过期。移动积分现在叫「AI 豆」，需要在 App 里手动领取兑换。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>三家都能兑：移动发短信 HF 到 10658999，或在中国移动 App 搜「ai豆」领取兑换；联通发短信 JFJF#Q 到 10010；电信发短信 JFDH 到 10001。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>移动发短信 HF 到 10658999，或在中国移动 App 搜「ai豆」领取兑换；联通发短信 JFJF#Q 到 10010；电信发短信 JFDH 到 10001。</div><div class="actions"><a class="btn-link" href="https://linux.do/t/topic/3220618" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>LINUX DO 福利羊毛</b></span><span>11-22</span></div>
+        </article>
+
+        <article class="card" data-group="go" data-search="Exa 搜索 API 免费 10美元 额度 AI 联网搜索">
+          <div class="card-top"><span class="tag tag--free">免费额度</span><span class="tag tag--plain">开发者</span></div>
+          <h3>Exa 搜索 API 每月免费 10 美元额度</h3>
+          <p class="judge"><b>不用绑卡</b>，长期免费套餐，每月 10 美元搜索额度，次月自动重置。适合给 AI 联网搜索用，返回格式化结果、省 token。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>免费套餐长期有效，每月额度自动重置，不用绑卡。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>打开 Exa 官网注册账号，选免费套餐，拿到 API Key 即可接入使用。</div><div class="actions"><a class="btn-link btn-link--primary" href="https://exa.ai" target="_blank" rel="noopener noreferrer">活动入口 <span class="arr">→</span></a><a class="btn-link" href="https://linux.do/t/topic/3219664" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>LINUX DO 福利羊毛</b></span><span>11-22</span></div>
+        </article>
+
+        <article class="card" data-group="go" data-search="书生端砚 免费 token 开发机 上海人工智能实验室 墨点 算力">
+          <div class="card-top"><span class="tag tag--free">免费额度</span><span class="tag tag--plain">开发者</span></div>
+          <h3>书生端砚免费 token 和免费开发机</h3>
+          <p class="judge">上海人工智能实验室提供的免费额度，<b>没有充值渠道</b>，不是先免费后收费的套路。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>每月免费 1 万墨点、5000 算力点，可按需求申请提额。搜索“书生端砚”注册即可。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>搜索“书生端砚”进入官网注册（上海人工智能实验室提供），每月免费 1 万墨点、5000 算力点，可按需求申请提额。</div><div class="actions"><a class="btn-link" href="https://linux.do/t/topic/3189432" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>LINUX DO 福利羊毛</b></span><span>11-17 11:41</span></div>
+        </article>
+
+        <article class="card" data-group="go" data-search="支付宝 华莱士 大薯条 好吃的日子 免费">
+          <div class="card-top"><span class="tag tag--free">免费领</span><span class="tag tag--plain">顺手型</span></div>
+          <h3>支付宝免费领华莱士大薯条</h3>
+          <p class="judge">纯免费、没门槛，路过华莱士时顺手核销就行。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>支付宝搜“好吃的日子”，免费领一份大薯条。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>打开支付宝 → 搜索“好吃的日子” → 按活动页领取免费大薯条，到店核销。</div><div class="actions"><a class="btn-link" href="https://linux.do/t/topic/3187702" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>LINUX DO 福利羊毛</b></span><span>11-17 00:21</span></div>
+        </article>
+
+        <article class="card" data-group="go" data-search="麦当劳 免费领券 微信 小程序 券">
+          <div class="card-top"><span class="tag tag--free">免费领</span><span class="tag tag--plain">餐饮</span></div>
+          <h3>麦当劳免费领券</h3>
+          <p class="judge">微信小程序领麦当劳券，<b>免费领</b>。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>在微信小程序里领，券面和有效期以小程序页面为准。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>打开原帖，点帖内的麦当劳小程序链接，按页面领券。</div><div class="actions"><a class="btn-link" href="https://linux.do/t/topic/3240474" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>LINUX DO 福利羊毛</b></span><span>11-25</span></div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 看条件 -->
+    <section class="col col--watch" data-col="watch" aria-labelledby="h-watch">
+      <div class="col-head">
+        <div>
+          <h2 id="h-watch"><span class="ico">◐</span>看条件</h2>
+          <div class="col-desc">本身不差，但有地区、资格、截止日或要花钱的前提，对上了才值得动手。</div>
+        </div>
+        <span class="count">20 条</span>
+      </div>
+      <div class="stack">
+
+        <article class="card" data-group="watch" data-search="豆包 拉新 工作额度 邀请好友 瑞幸 咖啡券 口令">
+          <div class="card-top"><span class="tag tag--cond">拉新活动</span><span class="tag tag--cond">咖啡券需邀好友</span><span class="tag tag--plain">11-30 至 12-13</span></div>
+          <h3>豆包拉新：领工作额度，邀好友得瑞幸券</h3>
+          <p class="judge">11 月 30 日至 12 月 13 日的拉新活动。瑞幸咖啡券需要邀请好友，自己能直接拿的是<b>豆包工作额度</b>，想喝免费咖啡得拉人。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>活动期 11 月 30 日至 12 月 13 日；工作额度可直接领，瑞幸咖啡券需邀请好友达标。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>在豆包终端发送口令「瑞幸豆包工作入职礼」领 1,000 豆包工作额度；再按活动页提示邀请好友，可得瑞幸咖啡券。</div><div class="actions"><a class="btn-link" href="https://linux.do/t/topic/3270956" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>LINUX DO 福利羊毛</b></span><span>11-30</span></div>
+        </article>
+
+        <article class="card" data-group="watch" data-search="中国银行 微信立减金 12月 银行卡 绑定微信支付 中行 答题">
+          <div class="card-top"><span class="tag tag--cond">每月可领</span><span class="tag tag--cond">需中行卡绑微信</span><span class="tag tag--plain">立减金</span></div>
+          <h3>中国银行微信立减金（12 月）</h3>
+          <p class="judge">有<b>中国银行银行卡并绑定微信支付</b>就能领，金额不大，但<b>每月都有</b>，12 月这期顺手领掉。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>需要中国银行银行卡并绑定微信支付；原帖有图文教程，内含答题答案，照着走即可。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>打开原帖看图文教程（内含答题答案），按教程在中行 App 或微信活动入口领取立减金，绑卡支付时抵扣。</div><div class="actions"><a class="btn-link" href="https://linux.do/t/topic/3280573" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>LINUX DO 福利羊毛</b></span><span>本轮新增</span></div>
+        </article>
+
+        <article class="card" data-group="watch" data-search="CloudCone 黑五加场 VPS 洛杉矶 年付 11.99 续费同价 Cyber Monday 网一">
+          <div class="card-top"><span class="tag tag--cond">黑五加场 · 要花钱</span><span class="tag tag--plain">年付 $11.99 起</span></div>
+          <h3>CloudCone 黑五加场：洛杉矶 VPS 年付 $11.99 起</h3>
+          <p class="judge">黑五之后的加场（Cyber Monday）：三款洛杉矶 VPS，最低 <b>$11.99/年</b>（1 核 / 1GB / 40GB / 2TB 流量），另有 $23.99、$42.99 两档，<b>活动价续费同价</b>。最低档库存有限，发稿时只剩 204 台。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>促销套餐不能升级或更换配置，下单前先想清内存和流量够不够；购买要先注册并给账户充值，支持支付宝。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>打开原帖进入 CloudCone 活动页，先注册并充值，再选年付套餐下单。</div><div class="actions"><a class="btn-link" href="https://www.appinn.com/cloudcone-cyber-monday-2026/" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>小众软件</b></span><span>本轮新增</span></div>
+        </article>
+
+        <article class="card" data-group="watch" data-search="阳光保险 车主 每月 羊毛 车险 权益">
+          <div class="card-top"><span class="tag tag--cond">每月可领</span><span class="tag tag--cond">需阳光车险</span><span class="tag tag--plain">车主权益</span></div>
+          <h3>阳光保险车主每月羊毛</h3>
+          <p class="judge"><b>阳光保险车险客户</b>每月可领的固定小权益，是车主就能顺手领，不用额外花钱。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>限阳光保险车险客户，按月领取，权益内容以 App / 公众号页面为准。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>阳光保险车主按原帖路径，在阳光保险 App 或公众号的车主权益入口每月领取。</div><div class="actions"><a class="btn-link" href="https://linux.do/t/topic/3279024" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>LINUX DO 福利羊毛</b></span><span>本轮新增</span></div>
+        </article>
+
+        <article class="card" data-group="watch" data-search="Visa 免费 1GB 漫游流量 eSIM 出境 travelgoogoo 亚太">
+          <div class="card-top"><span class="tag tag--free">免费领</span><span class="tag tag--cond">需 Visa 卡</span><span class="tag tag--plain">eSIM 流量</span></div>
+          <h3>Visa 卡免费领 1GB 漫游流量 eSIM</h3>
+          <p class="judge"><b>免费 1GB 漫游流量</b>，适合出境时备用；需要亚太发行的 Visa 卡（大陆发行的也可以）和一台支持 eSIM 的手机。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>需要亚太发行的 Visa 卡（大陆发行的也可以）和一台支持 eSIM 的手机。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>打开 travelgoogoo.com，按页面指引验证 Visa 卡后领取 eSIM 流量包。</div><div class="actions"><a class="btn-link btn-link--primary" href="https://travelgoogoo.com" target="_blank" rel="noopener noreferrer">活动入口 <span class="arr">→</span></a><a class="btn-link" href="https://linux.do/t/topic/3263345" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>LINUX DO 福利羊毛</b></span><span>11-28</span></div>
+        </article>
+
+        <article class="card" data-group="watch" data-search="Trae 邀请 新用户 香辣鸡腿堡 券 汉堡">
+          <div class="card-top"><span class="tag tag--cond">邀请 2 名新用户</span><span class="tag tag--plain">餐饮券</span></div>
+          <h3>Trae 送汉堡：邀请 2 名新用户领香辣鸡腿堡券</h3>
+          <p class="judge">邀请 <b>2 名新用户</b>注册 Trae，可领一张<b>香辣鸡腿堡券（约 16 元）</b>。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>需要用自己的邀请链接拉 2 个新用户完成注册，达标后领券。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>打开 Trae 活动页，用自己的邀请链接拉 2 个新用户完成注册，达标后在活动页领券。</div><div class="actions"><a class="btn-link" href="https://linux.do/t/topic/3248631" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>LINUX DO 福利羊毛</b></span><span>11-26</span></div>
+        </article>
+
+        <article class="card" data-group="watch" data-search="奈雪的茶 草莓饮品 买一送一 小程序 好友助力">
+          <div class="card-top"><span class="tag tag--cond">好友助力</span><span class="tag tag--plain">餐饮</span></div>
+          <h3>奈雪的茶草莓饮品买一送一</h3>
+          <p class="judge">奈雪的茶小程序活动，邀请 <b>1 位好友助力</b>，基本人人能抽到<b>草莓饮品买一送一</b>。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>需要邀请 1 位好友助力，券面和有效期以小程序活动页为准。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>打开奈雪的茶小程序，点首页顶部滚动图进入活动，邀请 1 位好友助力，基本人人能抽到买一送一。</div><div class="actions"><a class="btn-link" href="https://linux.do/t/topic/3247626" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>LINUX DO 福利羊毛</b></span><span>11-26</span></div>
+        </article>
+
+        <article class="card" data-group="watch" data-search="Dynadot 域名 黑五 促销 注册 转入 续费价">
+          <div class="card-top"><span class="tag tag--cond">黑五 · 要花钱</span><span class="tag tag--plain">域名</span></div>
+          <h3>Dynadot 域名黑五促销</h3>
+          <p class="judge">Dynadot 黑五促销还在跑：域名<b>注册、转入、组合购买</b>都有优惠，部分后缀首年注册低至 <b>$0.99</b>。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>本轮已复核：黑五页多数优惠持续到 12 月 6 日（UTC），个别到 12 月 2–3 日；.COM 转入 $10.49 的优惠码已于 12 月 1 日结束。这类促销便宜的多是首年价，下单前先查目标后缀的注册价和续费价再决定。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>打开活动入口进 Dynadot 黑五页面，先查目标后缀的注册价和续费价再下单，这类促销便宜的多是首年价。</div><div class="actions"><a class="btn-link btn-link--primary" href="https://www.dynadot.com/zh/black-friday-sale?utm_source=medium&utm_medium=forum&utm_campaign=blackfri&drefid=4378" target="_blank" rel="noopener noreferrer">活动入口 <span class="arr">→</span></a><a class="btn-link" href="https://www.v2ex.com/t/1260045" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>V2EX</b></span><span>11-26</span></div>
+        </article>
+
+        <article class="card" data-group="watch" data-search="宝塔 SSL 证书 免费 新用户 DV 单域名 面板">
+          <div class="card-top"><span class="tag tag--free">免费领</span><span class="tag tag--cond">限新用户</span><span class="tag tag--plain">SSL 证书</span></div>
+          <h3>宝塔新用户免费领一年商用 SSL 证书</h3>
+          <p class="judge">新注册用户首次安装并登录宝塔 Linux 面板正式版 13.2.0，可<b>免费领一张一年期 DV 单域名商用 SSL 证书</b>，共 4000 张，每个账号限领一张。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>限新注册用户，共 4000 张，每个账号限领一张，领完为止。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>新注册宝塔账号，安装最新正式版面板并登录，在面板活动入口领取。</div><div class="actions"><a class="btn-link" href="https://www.v2ex.com/t/1259765" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>V2EX</b></span><span>11-26</span></div>
+        </article>
+
+        <article class="card" data-group="watch" data-search="ChatGPT Team 免费试用 一个月 5席位 自动续费">
+          <div class="card-top"><span class="tag tag--cond">免费试用 1 个月</span><span class="tag tag--plain">5 席位</span></div>
+          <h3>ChatGPT Team 免费试用一个月（5 席位）</h3>
+          <p class="judge">ChatGPT Team 免费开 <b>5 个席位</b>用一个月。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>试用性质，到期可能自动续费扣钱，开完记得在到期前取消。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>打开原帖，点帖内的 chatgpt.com 链接，按页面开通 Team 试用。</div><div class="actions"><a class="btn-link" href="https://linux.do/t/topic/3240439" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>LINUX DO 福利羊毛</b></span><span>11-25</span></div>
+        </article>
+
+        <article class="card" data-group="watch" data-search="TradingView 黑五 促销 看盘 付费方案 折扣">
+          <div class="card-top"><span class="tag tag--cond">网一 · 要花钱</span><span class="tag tag--plain">看盘工具</span></div>
+          <h3>TradingView 促销：最高 80% 折扣 + 送 1 个月</h3>
+          <p class="judge">看盘工具 TradingView 的促销已转入 <b>Cyber Monday 场</b>，仍在进行：付费方案<b>最高 80% 折扣，再送 1 个月</b>（如 Premium 年付约 $252 / 13 个月）。平时就用它看行情的，可以趁这波按年续上。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>要花钱订阅，免费版够用就不用升；送的 1 个月仅限官网购买，App 内购不算。原帖还提到邀请好友购买可得 15 美元账户余额，不用刻意凑。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>打开 TradingView 黑五活动页看各档折扣，选好方案按年付开通。</div><div class="actions"><a class="btn-link btn-link--primary" href="https://cn.tradingview.com/black-friday" target="_blank" rel="noopener noreferrer">活动入口 <span class="arr">→</span></a><a class="btn-link" href="https://www.v2ex.com/t/1259230#reply1" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>V2EX</b></span><span>11-23</span></div>
+        </article>
+
+        <article class="card" data-group="watch" data-search="DediRock 黑五 VPS 大硬盘 美国 便宜 存储 备份">
+          <div class="card-top"><span class="tag tag--cond">黑五 · 要花钱</span><span class="tag tag--plain">VPS</span></div>
+          <h3>DediRock 黑五：白菜价大硬盘美国 VPS</h3>
+          <p class="judge">主打<b>便宜 + 大硬盘</b>的美国 VPS，黑五促销还在：KVM 年付 <b>$10.88 起</b>，大硬盘款 256GB <b>$11.88/年</b>、1TB <b>$17.68/年</b>，原帖评价口碑在线。适合拿来做备份、挂网盘这类存储活。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>机房在洛杉矶和纽约水牛城，支持支付宝；低价美国机房，直连速度别指望。下单后到 LowEndTalk 官方帖回帖报订单号，可领双倍流量。</p></div>
+          <div class="howto"><span class="howto-label">怎么买：</span>打开原帖看黑五套餐清单，挑大硬盘款下单。</div><div class="actions"><a class="btn-link" href="https://www.iplaysoft.com/p/dedirock" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>异次元软件世界</b></span><span>11-23</span></div>
+        </article>
+
+        <article class="card" data-group="watch" data-search="Koofr 网盘 免费 10GB WebDAV Rclone 终身 1TB 云存储">
+          <div class="card-top"><span class="tag tag--free">免费 10GB</span><span class="tag tag--cond">网盘</span><span class="tag tag--plain">终身 1TB 特价</span></div>
+          <h3>Koofr 网盘：免费 10GB，终身 1TB 特价 129.99 美元</h3>
+          <p class="judge">长期<b>免费 10GB</b> 空间，支持 WebDAV、Rclone，还能挂载 OneDrive，做异地备份顺手。想要大的，终身 1TB 现在特价 <b>129.99 美元</b>（优惠码 KOOFR）。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>免费档不用花钱；1TB 是买断终身版，但小厂网盘别把唯一一份备份放上去。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>打开原帖进 Koofr 官网注册即得免费 10GB；买 1TB 终身版时结账填优惠码 KOOFR。</div><div class="actions"><a class="btn-link" href="https://www.appinn.com/koofr-1tb/" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>小众软件</b></span><span>11-24</span></div>
+        </article>
+
+        <article class="card" data-group="watch" data-search="Coursera 报名课程 送 Google AI Pro 职业证书 Career Certificate">
+          <div class="card-top"><span class="tag tag--cond">需报名课程</span><span class="tag tag--plain">AI Pro</span></div>
+          <h3>Coursera 报名课程送 3 个月 Google AI Pro</h3>
+          <p class="judge">Coursera 官方合作活动，报名任意一门 <b>Google Career Certificate（谷歌职业证书）</b>课程，即可领取 3 个月 Google AI Pro。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>需要在 Coursera 报名一门课程；领取后留意到期时间，不想续费就提前取消。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>打开原帖看活动说明，在 Coursera 报名任意一门 Google Career Certificate 课程，再按活动页指引领取 3 个月 AI Pro。</div><div class="actions"><a class="btn-link" href="https://linux.do/t/topic/3220938" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>LINUX DO 福利羊毛</b></span><span>11-22</span></div>
+        </article>
+
+        <article class="card" data-group="watch" data-search="荣耀手机 免费兑会员 E卡 话费 钱包 天天领会员">
+          <div class="card-top"><span class="tag tag--cond">需荣耀手机</span><span class="tag tag--plain">做任务兑换</span></div>
+          <h3>荣耀手机免费兑会员、E卡、话费</h3>
+          <p class="judge">有荣耀手机就能参加：做简单任务攒时长，<b>免费兑换</b>视频 / 音乐会员、E 卡或话费。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>需要有荣耀手机，用荣耀「钱包」App 参加。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>打开荣耀「钱包」App → 进入「天天领会员」→ 做简单任务攒时长 → 兑换视频/音乐会员、E 卡或话费。</div><div class="actions"><a class="btn-link" href="https://linux.do/t/topic/3210353" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>LINUX DO 福利羊毛</b></span><span>11-20</span></div>
+        </article>
+
+        <article class="card" data-group="watch" data-search="RackNerd 黑五 年付 VPS 15.98 27.98 47.98 1GB 2.5GB 4GB 独立 IPv4 1Gbps 续费不涨价 免费 VPS 抽奖">
+          <div class="card-top"><span class="tag tag--cond">黑五 · 要花钱</span><span class="tag tag--plain">年付 $15.98 起</span></div>
+          <h3>RackNerd 黑五：年付 VPS $15.98 起</h3>
+          <p class="judge">黑五阵容三档年付：<b>1GB 款 $15.98/年、2.5GB 款 $27.98/年、4GB 款 $47.98/年</b>，均含独立 IPv4、1Gbps 端口，促销价续费不涨价。</p>
+          <div class="cond"><div class="cond-label">提醒</div><p>CPU 超售、线路质量看地区，想拿来上网选洛杉矶或圣何塞机房。</p><p>黑五期间还有免费 VPS 抽奖，主抽奖 12 月 11 日截止，论坛回帖计数活动到 12 月 30 日。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>点活动入口进黑五页 → 选 1GB / 2.5GB / 4GB 档下单，续费按促销价不涨价。</div><div class="actions"><a class="btn-link btn-link--primary" href="https://www.racknerd.com/BlackFriday/" target="_blank" rel="noopener noreferrer">活动入口 <span class="arr">→</span></a><a class="btn-link" href="https://www.v2ex.com/t/1258457" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>V2EX</b></span><span>11-20</span></div>
+        </article>
+
+        <article class="card" data-group="watch" data-search="建行 北京分行 信用卡 立减金 微信">
+          <div class="card-top"><span class="tag tag--cond">限北京分行</span></div>
+          <h3>建行北京分行信用卡立减金</h3>
+          <p class="judge">额度不错——<b>可领 6 次、每次 6 元</b>，但卡不对就完全领不了。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>仅限建行北京分行信用卡，不是北京分行的不用点。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>建行北京分行信用卡用户按原帖指引领取，可领 6 次、每次 6 元微信立减金；非北京分行领不了。</div><div class="actions"><a class="btn-link" href="https://linux.do/t/topic/3189725" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>LINUX DO 福利羊毛</b></span><span>11-17 12:36</span></div>
+        </article>
+
+        <article class="card" data-group="watch" data-search="Vomni 免费抠图 无水印 无限画布 电商">
+          <div class="card-top"><span class="tag tag--cond">工具类</span><span class="tag tag--plain">不限次</span></div>
+          <h3>Vomni 免费抠图</h3>
+          <p class="judge">无限画布里免费抠图、<b>无水印不限次</b>，电商图 / 头像 / PPT 配图都用得上。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>抠图本身免费。另有“留 ID 送 3.5 元额度”那部分要留 ID，值不值自己权衡，不留也不影响抠图。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>打开原帖里的 Vomni 官网 → 进无限画布 → 直接用免费抠图（无水印不限次）；留 ID 送 3.5 元额度是可选项，不留也能抠图。</div><div class="actions"><a class="btn-link" href="https://linux.do/t/topic/3188376" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>LINUX DO 福利羊毛</b></span><span>11-17 09:32</span></div>
+        </article>
+
+        <article class="card" data-group="watch" data-search="BundleHunt 2026 黑五 软件特卖 Mac Windows">
+          <div class="card-top"><span class="tag tag--cond">要花钱的特卖</span><span class="tag tag--plain">黑五</span></div>
+          <h3>BundleHunt 2026 黑五软件特卖</h3>
+          <p class="judge">折扣是真的，但这是<b>花钱买软件</b>，不是免费羊毛，只挑真要用的买。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>44 款 Mac / Windows 软件促销，最低 1 美元、最高约 91% 优惠。别因为便宜就囤用不上的。</p></div>
+          <div class="howto"><span class="howto-label">怎么买：</span>打开原文按超市模式自选软件加入清单再结账，最低 1 美元，只挑真要用的买。</div><div class="actions"><a class="btn-link" href="https://www.appinn.com/bundlehunt-26-black-friday/" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>小众软件</b></span><span>11-15 20:43</span></div>
+        </article>
+
+        <article class="card" data-group="watch" data-search="众安银行 Lv2 拼团 实体卡 Proton 邮箱">
+          <div class="card-top"><span class="tag tag--cond">流程繁琐</span></div>
+          <h3>众安银行 Lv2 拼团免费领实体卡</h3>
+          <p class="judge">卡是免费的，但<b>拼团 + 换邮箱的流程很折腾</b>，不急用真没必要跟。</p>
+          <div class="cond"><div class="cond-label">条件 / 时效</div><p>要拼团、要用 Proton 邮箱走流程。之前出现过团邮箱失效、没上车的情况。</p></div>
+          <div class="howto"><span class="howto-label">怎么领：</span>先注册 Proton 邮箱（pass.proton.me）创建别名邮箱，再按原帖拼团攻略走 Lv2 流程领实体卡，步骤繁琐，不急用别跟。</div><div class="actions"><a class="btn-link" href="https://linux.do/t/topic/3187941" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>LINUX DO 福利羊毛</b></span><span>11-17 03:48</span></div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 不划算别买 -->
+    <section class="col col--no" data-col="no" aria-labelledby="h-no">
+      <div class="col-head">
+        <div>
+          <h2 id="h-no"><span class="ico">✕</span>不划算别买</h2>
+          <div class="col-desc">看着像优惠，算完账或有人实测过之后不值。放这里是专门帮你避坑的。</div>
+        </div>
+        <span class="count">2 条 + 说明</span>
+      </div>
+      <div class="stack">
+
+        <article class="card" data-group="no" data-search="B站 大会员 138 BLG 夺冠 年卡">
+          <div class="card-top"><span class="tag tag--bad">别买</span><span class="tag tag--plain">上期已核实 · 别买示例</span></div>
+          <h3>B 站大会员条件款 138 元一年</h3>
+          <p class="judge">条件已经达成了也<b>不划算</b>：138 元比大会员年卡正常价还贵。</p>
+          <div class="cond"><div class="cond-label">为什么不值</div><p>BLG 已 3:1 夺冠、条件已达成，但 138 元高于正常价约 <b>95 元上下</b>。真要买，按正常价买，别买这个条件款。</p></div>
+          <div class="howto"><span class="howto-label">提醒：</span>条件已达成也别按 138 元买这个条件款，要买走正常价渠道。想核对原活动说法点下方原帖。</div><div class="actions"><a class="btn-link" href="https://linux.do/t/topic/3173266" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">状态 <b>已核实</b></span><span>上期保留</span></div>
+        </article>
+
+        <article class="card" data-group="no" data-search="KFC 大神卡 京东 PLUS 外卖 配送费">
+          <div class="card-top"><span class="tag tag--bad">别买</span><span class="tag tag--plain">亲历吐槽</span></div>
+          <h3>KFC 大神卡（配京东 PLUS）</h3>
+          <p class="judge">开卡者亲测：里面的券<b>比团购和闲鱼代下单还贵</b>，噱头大于实惠。</p>
+          <div class="cond"><div class="cond-label">为什么不值</div><p>除了点外卖免配送费，没找到其他划算用法。别跟风开卡。</p></div>
+          <div class="howto"><span class="howto-label">提醒：</span>这是开卡者的吐槽原帖，想看具体哪些券为什么不划算，点原帖看亲历细节。</div><div class="actions"><a class="btn-link" href="https://linux.do/t/topic/3189524" target="_blank" rel="noopener noreferrer">原帖 <span class="arr">→</span></a></div><div class="meta"><span class="src">来源 <b>LINUX DO 福利羊毛</b></span><span>11-17 11:55</span></div>
+        </article>
+
+        <article class="card card--note" data-group="no" data-search="代充 成品号 中转站 GPT Plus Claude 额度 筛掉">
+          <div class="card-top"><span class="tag tag--plain">本轮筛掉说明</span></div>
+          <h3>代充 / 成品号 / 中转站送额度类</h3>
+          <p class="judge">本轮新增里大量这类帖子，<b>全部按既定口径筛掉、不上板</b>。</p>
+          <div class="cond"><div class="cond-label">筛掉原因</div><p>包括 GPT Plus 代充 125 元、Claude 成品号、各类中转站送 5 刀 / 10 刀额度等。账号风险和跑路风险高，不是真羊毛。</p></div>
+          <div class="meta"><span class="src">处理 <b>不上板</b></span><span>本轮</span></div>
+        </article>
+
+      </div>
+    </section>
+  </main>
+
+  <div class="empty" id="empty">没有匹配的结果，换个关键词试试，或点「全部」看完整看板。</div>
+
+  <footer>
+    <p>信息来自公开帖子整理，领取前请在原页面再核对一次条件，不构成购买建议。标注“已核实”的为人工二次确认过；其余为原帖说法，库存、地区和资格以活动页面为准。</p>
+    <div class="how"><b>怎么看这个试点：</b>值得领直接领，看条件先对资格，不划算别买直接跳过。觉得这个分法有用，后面每轮刷新就按这个版式更新。</div>
+  </footer>
+
+</div>
+<script>
+(function(){
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var cols = Array.prototype.slice.call(document.querySelectorAll('[data-col]'));
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var q = document.getElementById('q');
+  var empty = document.getElementById('empty');
+  var current = 'all';
+
+  function apply(){
+    var term = (q.value || '').trim().toLowerCase();
+    var visible = 0;
+    cards.forEach(function(card){
+      var groupOk = current === 'all' || card.getAttribute('data-group') === current;
+      var text = (card.textContent + ' ' + (card.getAttribute('data-search')||'')).toLowerCase();
+      var searchOk = !term || text.indexOf(term) !== -1;
+      var show = groupOk && searchOk;
+      card.classList.toggle('hidden', !show);
+      if(show) visible++;
+    });
+    cols.forEach(function(col){
+      var g = col.getAttribute('data-col');
+      var colVisible = current === 'all' || current === g;
+      // also hide column if all its cards hidden by search
+      var any = cards.some(function(c){ return c.getAttribute('data-group')===g && !c.classList.contains('hidden'); });
+      col.classList.toggle('hidden', !(colVisible && any));
+    });
+    empty.classList.toggle('show', visible===0);
+  }
+  chips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      chips.forEach(function(c){ c.setAttribute('aria-pressed','false'); });
+      chip.setAttribute('aria-pressed','true');
+      current = chip.getAttribute('data-filter');
+      apply();
+    });
+  });
+  q.addEventListener('input', apply);
+})();
+</script>
+</body>
+</html>

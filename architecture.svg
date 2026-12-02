@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="430" viewBox="0 0 1240 430" font-family="'Noto Sans CJK SC',sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5b6472"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1240" height="430" fill="#ffffff"/>
+  <text x="620" y="42" text-anchor="middle" font-size="24" font-weight="700" fill="#1f2733">deal-radar 部署与二次开发实践 · 数据流架构</text>
+
+  <!-- 源站 -->
+  <rect x="30" y="90" width="200" height="240" rx="12" fill="#eef2f7" stroke="#9db2c8" stroke-width="1.5"/>
+  <text x="130" y="122" text-anchor="middle" font-size="17" font-weight="700" fill="#24344d">六个 RSS 源站</text>
+  <text x="130" y="156" text-anchor="middle" font-size="14" fill="#3c4c63">V2EX 优惠</text>
+  <text x="130" y="184" text-anchor="middle" font-size="14" fill="#3c4c63">NodeSeek</text>
+  <text x="130" y="212" text-anchor="middle" font-size="14" fill="#3c4c63">小众软件</text>
+  <text x="130" y="240" text-anchor="middle" font-size="14" fill="#3c4c63">果核剥壳</text>
+  <text x="130" y="268" text-anchor="middle" font-size="14" fill="#3c4c63">异次元软件</text>
+  <text x="130" y="296" text-anchor="middle" font-size="14" fill="#3c4c63">LinuxDO 福利</text>
+
+  <!-- E2B 沙箱 -->
+  <rect x="280" y="90" width="220" height="240" rx="12" fill="#fdf1e3" stroke="#d99a3d" stroke-width="2"/>
+  <text x="390" y="122" text-anchor="middle" font-size="17" font-weight="700" fill="#7a4a12">E2B 临时沙箱</text>
+  <text x="390" y="152" text-anchor="middle" font-size="13" fill="#8a5a1d">自研抓取管线</text>
+  <text x="390" y="186" text-anchor="middle" font-size="14" fill="#5f4420">curl 直连抓取六源</text>
+  <text x="390" y="214" text-anchor="middle" font-size="14" fill="#5f4420">逐源校验状态与完整性</text>
+  <text x="390" y="242" text-anchor="middle" font-size="14" fill="#5f4420">API Key 仅内存代用凭据</text>
+  <text x="390" y="270" text-anchor="middle" font-size="14" fill="#5f4420">抓完即销毁沙箱</text>
+  <text x="390" y="306" text-anchor="middle" font-size="12" fill="#a3742f">tools/fetch_all_via_e2b.py</text>
+
+  <!-- 本机镜像 -->
+  <rect x="550" y="90" width="200" height="240" rx="12" fill="#e6f4f1" stroke="#3d9a86" stroke-width="2"/>
+  <text x="650" y="122" text-anchor="middle" font-size="17" font-weight="700" fill="#14584a">本机镜像</text>
+  <text x="650" y="152" text-anchor="middle" font-size="13" fill="#1f7a66">自研 · 只读层</text>
+  <text x="650" y="186" text-anchor="middle" font-size="14" fill="#20584c">mirror/&lt;key&gt;.rss</text>
+  <text x="650" y="214" text-anchor="middle" font-size="14" fill="#20584c">失败源保留旧镜像</text>
+  <text x="650" y="242" text-anchor="middle" font-size="14" fill="#20584c">仅 127.0.0.1:8797</text>
+  <text x="650" y="270" text-anchor="middle" font-size="14" fill="#20584c">刷新结束即关闭</text>
+
+  <!-- deal-radar 服务 -->
+  <rect x="800" y="90" width="200" height="240" rx="12" fill="#f2f2f4" stroke="#8a8f98" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="900" y="122" text-anchor="middle" font-size="17" font-weight="700" fill="#33383f">deal-radar 服务</text>
+  <text x="900" y="152" text-anchor="middle" font-size="13" fill="#6a7078">上游开源本体（yuqtai）</text>
+  <text x="900" y="186" text-anchor="middle" font-size="14" fill="#454b53">只读镜像、永不直连外网</text>
+  <text x="900" y="214" text-anchor="middle" font-size="14" fill="#454b53">关键词规则分类</text>
+  <text x="900" y="242" text-anchor="middle" font-size="14" fill="#454b53">SQLite 入库</text>
+  <text x="900" y="270" text-anchor="middle" font-size="14" fill="#454b53">Bun 运行时</text>
+
+  <!-- 看板 -->
+  <rect x="1050" y="90" width="170" height="240" rx="12" fill="#e9f5e4" stroke="#5da24a" stroke-width="2"/>
+  <text x="1135" y="122" text-anchor="middle" font-size="17" font-weight="700" fill="#2c5a1e">羊毛看板</text>
+  <text x="1135" y="152" text-anchor="middle" font-size="13" fill="#3f7a2c">自研展示层</text>
+  <text x="1135" y="190" text-anchor="middle" font-size="14" fill="#33512a">人工逐条筛选</text>
+  <text x="1135" y="222" text-anchor="middle" font-size="14" fill="#33512a">值得领</text>
+  <text x="1135" y="250" text-anchor="middle" font-size="14" fill="#33512a">看条件</text>
+  <text x="1135" y="278" text-anchor="middle" font-size="14" fill="#33512a">不划算别买</text>
+  <text x="1135" y="308" text-anchor="middle" font-size="12" fill="#5c7a50">每条带原帖链接与步骤</text>
+
+  <!-- 箭头 -->
+  <line x1="230" y1="210" x2="272" y2="210" stroke="#5b6472" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="500" y1="210" x2="542" y2="210" stroke="#5b6472" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="750" y1="210" x2="792" y2="210" stroke="#5b6472" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="1000" y1="210" x2="1042" y2="210" stroke="#5b6472" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="251" y="196" text-anchor="middle" font-size="12" fill="#5b6472">抓取</text>
+  <text x="521" y="196" text-anchor="middle" font-size="12" fill="#5b6472">落盘</text>
+  <text x="771" y="196" text-anchor="middle" font-size="12" fill="#5b6472">入库</text>
+  <text x="1021" y="196" text-anchor="middle" font-size="12" fill="#5b6472">发布</text>
+
+  <text x="620" y="378" text-anchor="middle" font-size="14" fill="#5b6472">refresh-via-sandbox.sh 一键串联：沙箱抓取 → 镜像服务 → 服务拉起 → 触发入库 → 状态汇总</text>
+  <text x="620" y="404" text-anchor="middle" font-size="13" fill="#98a0ab">橙色与绿色为部署方自研部分；灰色虚线框为上游开源项目本体，不在本作品原创范围内</text>
+</svg>
